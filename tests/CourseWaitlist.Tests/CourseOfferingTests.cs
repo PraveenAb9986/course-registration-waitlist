@@ -75,6 +75,36 @@ public class CourseOfferingTests
     }
 
     [Fact]
+    public void Drop_WhenMultipleSeatsOpen_PromotesMultipleWaitlistEntriesInFifoOrder()
+    {
+        var course = CreateCourse(capacity: 4);
+        course.Enroll(Learner("learner-1"));
+        course.Enroll(Learner("learner-2"));
+        course.Enroll(Learner("learner-3"));
+        course.Enroll(Learner("learner-4"));
+
+        course.Enroll(Learner("learner-5"));
+        course.Enroll(Learner("learner-6"));
+        course.Enroll(Learner("learner-7"));
+
+        course.Drop("learner-1");
+        var stateAfterOneDrop = course.GetState();
+
+        Assert.Equal(new[] { "learner-2", "learner-3", "learner-4", "learner-5" },
+            stateAfterOneDrop.EnrolledLearnerIds);
+        Assert.Equal(new[] { "learner-6", "learner-7" },
+            stateAfterOneDrop.WaitlistedLearnerIds);
+
+        course.Drop("learner-2");
+        var finalState = course.GetState();
+
+        Assert.Equal(
+            new[] { "learner-3", "learner-4", "learner-5", "learner-6" },
+            finalState.EnrolledLearnerIds);
+        Assert.Equal(new[] { "learner-7" }, finalState.WaitlistedLearnerIds);
+    }
+
+    [Fact]
     public void Drop_WhenUnknownOrRepeated_ReturnsClearResultAndPreservesState()
     {
         var course = CreateCourse(capacity: 1);
@@ -123,7 +153,12 @@ public class CourseOfferingTests
 
         Assert.Equal(EnrollmentResultKind.InvalidRequest, nullLearner.Kind);
         Assert.Equal(EnrollmentResultKind.InvalidRequest, blankDrop.Kind);
-        Assert.Equal(before, after);
+        Assert.Equal(before.OfferingId, after.OfferingId);
+        Assert.Equal(before.Capacity, after.Capacity);
+        Assert.Equal(before.EnrolledCount, after.EnrolledCount);
+        Assert.Equal(before.AvailableSeats, after.AvailableSeats);
+        Assert.Equal(before.EnrolledLearnerIds, after.EnrolledLearnerIds);
+        Assert.Equal(before.WaitlistedLearnerIds, after.WaitlistedLearnerIds);
     }
 
     [Fact]

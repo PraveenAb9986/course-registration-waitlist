@@ -48,3 +48,15 @@ Verification: The concurrent test launches 100 enrollment calls against
 capacity 5 and asserts exactly 5 enrolled, 95 waitlisted, and 0 available seats.
 The suite was rerun after implementation review.
 
+### Post-review verification
+
+The implementation was additionally checked against the following reviewer
+feedback:
+
+- The invalid-request test was changed to assert individual state fields and
+  list contents rather than record equality across newly allocated arrays.
+- A test was added for multiple seats opening across successive drops, verifying
+  FIFO promotion and correct remaining waitlist order.
+- `dotnet test CourseWaitlist.sln --configuration Release` and
+  `dotnet build CourseWaitlist.sln --configuration Release` were run locally.
+
